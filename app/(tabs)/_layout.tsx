@@ -6,7 +6,7 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerShown: true,
+        headerShown: false,
         headerStyle: { backgroundColor: Colors.background },
         headerShadowVisible: false,
         tabBarActiveTintColor: Colors.primary,
@@ -24,13 +24,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="home" size={24} color={color} />,
         }}
       />
-      <Tabs.Screen
-        name="coop"
-        options={{
-          title: 'Co-op',
-          tabBarIcon: ({ color }) => <Ionicons name="people" size={24} color={color} />,
-        }}
-      />
+
       <Tabs.Screen
         name="expenses"
         options={{
@@ -38,13 +32,7 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <Ionicons name="receipt" size={24} color={color} />,
         }}
       />
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: 'Alerts',
-          tabBarIcon: ({ color }) => <Ionicons name="notifications" size={24} color={color} />,
-        }}
-      />
+
       <Tabs.Screen
         name="profile"
         options={{

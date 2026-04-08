@@ -1,35 +1,48 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, Text } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/Colors';
 import { Typography } from '../../constants/Typography';
 import { BudgetCard } from '../../components/BudgetCard';
 import { CategoryBar } from '../../components/CategoryBar';
 import { FloatingActionButton } from '../../components/FloatingActionButton';
+import { useBudgetData } from '../hooks/useBudgetData';
 import { mockPersonalBudget, mockCategoryBudgets, mockCategories } from '../../data/mockData';
 
 export default function HomeScreen() {
+  const { personalSpent, loading, profile, transactions } = useBudgetData();
+  const insets = useSafeAreaInsets();
+
   const handleAddExpense = () => {
     router.push('/expense-modal');
   };
 
+  // Derive dynamic category limits based on live transactions
+  const dynamicCategoryBudgets = mockCategoryBudgets.map(cb => {
+    const spentInCategory = transactions
+      .filter((t: any) => t.categoryId === cb.categoryId && t.type === 'Personal')
+      .reduce((sum: number, t: any) => sum + (Number(t.amount) || 0), 0);
+    return { ...cb, spent: spentInCategory };
+  });
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.header}>
-          <Text style={styles.greeting}>Hello, user</Text>
+          <Text style={styles.greeting}>Hello, {profile?.username || 'user'}</Text>
           <Text style={styles.subtitle}>Here's your monthly overview</Text>
         </View>
 
         <BudgetCard 
           title="Total Spending" 
-          total={mockPersonalBudget.total} 
-          spent={mockPersonalBudget.spent} 
+          total={profile?.personalBudget || 2500} 
+          spent={personalSpent} 
         />
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Category Breakdown</Text>
-          {mockCategoryBudgets.map((cb) => {
+          {dynamicCategoryBudgets.map((cb) => {
             const category = mockCategories.find(c => c.id === cb.categoryId);
             if (!category) return null;
             return (

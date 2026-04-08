@@ -1,43 +1,33 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList, Text } from 'react-native';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/Colors';
 import { Typography } from '../../constants/Typography';
 import { TransactionItem } from '../../components/TransactionItem';
-import { SegmentedControl } from '../../components/SegmentedControl';
 import { FloatingActionButton } from '../../components/FloatingActionButton';
-import { mockTransactions, mockCategories } from '../../data/mockData';
+import { mockCategories } from '../../data/mockData';
+import { useBudgetData } from '../hooks/useBudgetData';
 
 export default function ExpensesScreen() {
-  const [filterIndex, setFilterIndex] = useState(0);
-  const options = ['All', 'Personal', 'Co-op'];
+  const { transactions } = useBudgetData();
+  const insets = useSafeAreaInsets();
 
-  const filteredTransactions = mockTransactions.filter(t => {
-    if (filterIndex === 0) return true;
-    if (filterIndex === 1) return t.type === 'Personal';
-    return t.type === 'Co-op';
-  });
-
-  const totalHistory = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
+  const totalHistory = transactions.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
 
   const handleAddExpense = () => {
     router.push('/expense-modal');
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
         <Text style={styles.totalLabel}>Total History</Text>
         <Text style={styles.totalValue}>${totalHistory.toFixed(2)}</Text>
-        <SegmentedControl 
-          options={options} 
-          selectedIndex={filterIndex} 
-          onChange={setFilterIndex} 
-        />
       </View>
       
       <FlatList
-        data={filteredTransactions}
+        data={transactions}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => {

@@ -4,13 +4,14 @@ import { router } from 'expo-router';
 import { Colors } from '../../constants/Colors';
 import { Typography } from '../../constants/Typography';
 import { Ionicons } from '@expo/vector-icons';
-import { auth } from '../../firebaseConfig';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const { signIn } = useAuth();
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -20,8 +21,7 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      // await signInWithEmailAndPassword(auth, email, password);
-      // For now, bypass auth to test UI
+      await signIn(email, password);
       router.replace('/(tabs)');
     } catch (error: any) {
       Alert.alert('Login Error', error.message);
@@ -31,7 +31,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <KeyboardAvoidingView 
+    <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
@@ -62,15 +62,15 @@ export default function LoginScreen() {
           placeholderTextColor={Colors.textSecondary}
         />
 
-        <TouchableOpacity 
-          style={[styles.loginBtn, loading && styles.loginBtnDisabled]} 
+        <TouchableOpacity
+          style={[styles.loginBtn, loading && styles.loginBtnDisabled]}
           onPress={handleLogin}
           disabled={loading}
         >
           <Text style={styles.loginBtnText}>{loading ? 'Signing in...' : 'Sign In'}</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.signupLink}
           onPress={() => router.push('/signup')}
         >

@@ -5,17 +5,40 @@ import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '../constants/Colors';
 import { Typography } from '../constants/Typography';
 import { mockCategories } from '../data/mockData';
-import { SegmentedControl } from '../components/SegmentedControl';
+import { useAuth } from './context/AuthContext';
+import { addTransaction } from './services/database';
+import { Alert } from 'react-native';
 
 export default function AddExpenseModal() {
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(mockCategories[0].id);
-  const [typeIndex, setTypeIndex] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const { user, profile } = useAuth() as any; // Cast temporarily in case profile isn't exported correctly or fetch it if needed.
+  // Actually, useAuth only returns user, we can fetch profile on save or just use user.uid since user is in context.
 
-  const handleSave = () => {
-    // Save logic
-    router.back();
+  const handleSave = async () => {
+    if (!amount || isNaN(Number(amount))) {
+      Alert.alert('Invalid Amount', 'Please enter a valid amount.');
+      return;
+    }
+    if (!user) return;
+
+    setLoading(true);
+    try {
+      await addTransaction({
+        amount: Number(amount),
+        description: description || 'Expense',
+        date: new Date(),
+        categoryId: selectedCategory,
+        userId: user.uid,
+      });
+      router.back();
+    } catch (e: any) {
+      Alert.alert('Error', e.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -34,20 +57,15 @@ export default function AddExpenseModal() {
         <View style={styles.amountContainer}>
           <Text style={styles.currencySymbol}>$</Text>
           <TextInput
-            style={styles.amountInput}
+            style={[styles.amountInput, !amount && { minWidth: 120 }]}
             value={amount}
             onChangeText={setAmount}
             placeholder="0.00"
             keyboardType="decimal-pad"
             placeholderTextColor={Colors.textSecondary}
+            autoFocus
           />
         </View>
-
-        <SegmentedControl 
-          options={['Personal', 'Co-op']}
-          selectedIndex={typeIndex}
-          onChange={setTypeIndex}
-        />
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Description</Text>
@@ -81,8 +99,8 @@ export default function AddExpenseModal() {
       </ScrollView>
 
       <View style={styles.footer}>
-        <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
-          <Text style={styles.saveButtonText}>Save Expense</Text>
+        <TouchableOpacity style={styles.saveButton} onPress={handleSave} disabled={loading}>
+          <Text style={styles.saveButtonText}>{loading ? 'Saving...' : 'Save Expense'}</Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>

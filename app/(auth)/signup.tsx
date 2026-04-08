@@ -4,12 +4,17 @@ import { router } from 'expo-router';
 import { Colors } from '../../constants/Colors';
 import { Typography } from '../../constants/Typography';
 import { Ionicons } from '@expo/vector-icons';
+import { useAuth } from '../context/AuthContext';
+import { createUserProfile } from '../services/database';
+import { auth } from '../../firebaseConfig';
 
 export default function SignupScreen() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const { signUp } = useAuth();
 
   const handleSignup = async () => {
     if (!email || !password || !username) {
@@ -19,8 +24,10 @@ export default function SignupScreen() {
 
     setLoading(true);
     try {
-      // await createUserWithEmailAndPassword(auth, email, password);
-      // For now, bypass auth to test UI
+      await signUp(email, password);
+      if (auth.currentUser) {
+        await createUserProfile(auth.currentUser.uid, email, username);
+      }
       router.replace('/(tabs)');
     } catch (error: any) {
       Alert.alert('Signup Error', error.message);
