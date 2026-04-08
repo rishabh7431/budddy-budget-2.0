@@ -5,10 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors } from '../../constants/Colors';
 import { Typography } from '../../constants/Typography';
 import { BudgetCard } from '../../components/BudgetCard';
-import { CategoryBar } from '../../components/CategoryBar';
 import { FloatingActionButton } from '../../components/FloatingActionButton';
 import { useBudgetData } from '../hooks/useBudgetData';
-import { mockPersonalBudget, mockCategoryBudgets, mockCategories } from '../../data/mockData';
 
 export default function HomeScreen() {
   const { personalSpent, loading, profile, transactions } = useBudgetData();
@@ -18,13 +16,6 @@ export default function HomeScreen() {
     router.push('/expense-modal');
   };
 
-  // Derive dynamic category limits based on live transactions
-  const dynamicCategoryBudgets = mockCategoryBudgets.map(cb => {
-    const spentInCategory = transactions
-      .filter((t: any) => t.categoryId === cb.categoryId && t.type === 'Personal')
-      .reduce((sum: number, t: any) => sum + (Number(t.amount) || 0), 0);
-    return { ...cb, spent: spentInCategory };
-  });
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -40,21 +31,6 @@ export default function HomeScreen() {
           spent={personalSpent} 
         />
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Category Breakdown</Text>
-          {dynamicCategoryBudgets.map((cb) => {
-            const category = mockCategories.find(c => c.id === cb.categoryId);
-            if (!category) return null;
-            return (
-              <CategoryBar 
-                key={cb.categoryId} 
-                category={category} 
-                spent={cb.spent} 
-                limit={cb.limit} 
-              />
-            );
-          })}
-        </View>
       </ScrollView>
       <FloatingActionButton onPress={handleAddExpense} />
     </View>
